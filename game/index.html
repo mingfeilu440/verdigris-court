@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verdigris Court — an open-hand card duel</title>
+<meta name="description" content="A complete offline card game: duel the Verdigris Regent with both hands face-up. No network, no build step — open and play.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='14' y='8' width='72' height='84' rx='10' fill='%230e3b3a' stroke='%23f2c14e' stroke-width='5'/%3E%3Cpath d='M50 24 L72 52 L50 80 L28 52 Z' fill='%23f2c14e'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="motes" aria-hidden="true"></canvas>
+
+<main id="stage" aria-label="Verdigris Court card game">
+  <!-- ======================= TITLE ======================= -->
+  <section id="screen-title" class="screen">
+    <div class="title-arch" aria-hidden="true"></div>
+    <p class="title-kicker">An open-hand duel for one throne</p>
+    <h1 class="title-name">VERDIGRIS<br><span>COURT</span></h1>
+    <p class="title-sub">Both hands lie face-up. Every plan is public.<br>
+      Out-sequence <strong>Seraphelle, the Verdigris Regent</strong> — or be read like a book.</p>
+
+    <div id="title-fan" class="title-fan" aria-hidden="true"></div>
+
+    <div class="title-actions">
+      <button id="btn-start" class="btn btn-gold" type="button">Take your seat <kbd>Enter</kbd></button>
+      <button id="btn-how" class="btn btn-ghost" type="button">How the court plays <kbd>H</kbd></button>
+    </div>
+
+    <ul class="title-suits" aria-label="The four suits">
+      <li class="suit-ember"><span class="glyph">▲</span> Ember<em>burn &amp; pierce</em></li>
+      <li class="suit-tide"><span class="glyph">●</span> Tide<em>heal &amp; draw</em></li>
+      <li class="suit-thorn"><span class="glyph">✦</span> Thorn<em>walls &amp; drain</em></li>
+      <li class="suit-gilt"><span class="glyph">◆</span> Gilt<em>shields &amp; verdicts</em></li>
+    </ul>
+    <p class="title-foot">Mouse or keyboard · sound on first click · fully offline</p>
+  </section>
+
+  <!-- ======================= HOW TO PLAY ======================= -->
+  <section id="screen-how" class="screen hidden" aria-label="How to play">
+    <div class="panel how-panel">
+      <h2>How the court plays</h2>
+      <div class="how-grid">
+        <div>
+          <h3>The duel</h3>
+          <p>You and Seraphelle start at <strong>26 health</strong>. Reduce hers to zero.
+             Both hands are <strong>face-up</strong> — she can see your removal, you can see her finisher.
+             There is no luck to hide behind, only sequencing.</p>
+          <h3>Aether</h3>
+          <p>Each round your aether refills and grows by one, up to <strong>7</strong>.
+             Cards cost the number in their top-left gem. Unspent aether is lost.</p>
+          <h3>Combat</h3>
+          <p>Click a ready creature (gold ring), then a target. Creatures strike back
+             with their own attack. <strong>Guard</strong> creatures must be attacked first.</p>
+        </div>
+        <div>
+          <h3>Keywords</h3>
+          <ul class="how-keywords">
+            <li><b>Guard</b> enemies must attack this first</li>
+            <li><b>Swift</b> attacks the turn it is played</li>
+            <li><b>Drain</b> damage dealt heals your hero</li>
+            <li><b>Pierce</b> excess damage hits the enemy hero</li>
+            <li><b>Shield</b> prevents the first damage taken</li>
+          </ul>
+          <h3>Keys</h3>
+          <p class="how-keys">
+            <kbd>1</kbd>–<kbd>8</kbd> pick a hand card · <kbd>Space</kbd> end turn ·
+            <kbd>Esc</kbd> cancel · <kbd>M</kbd> mute · <kbd>H</kbd> this page
+          </p>
+          <p>An empty deck bites: fatigue damage grows each draw. Finish the duel.</p>
+        </div>
+      </div>
+      <button id="btn-how-back" class="btn btn-gold" type="button">Back to the court</button>
+    </div>
+  </section>
+
+  <!-- ======================= BATTLE ======================= -->
+  <section id="screen-battle" class="screen hidden" aria-label="Duel table">
+    <div id="table">
+      <!-- Rival side -->
+      <div class="side side-rival">
+        <div id="rival-hero" class="hero" data-hero="rival" role="button" aria-label="Seraphelle, the Verdigris Regent"></div>
+        <div class="hand-zone">
+          <p class="zone-label">Her open hand <span id="rival-deck-count" class="deck-count"></span></p>
+          <div id="rival-hand" class="hand hand-rival"></div>
+        </div>
+        <div id="rival-board" class="board board-rival" aria-label="Seraphelle's creatures"></div>
+      </div>
+
+      <!-- Centre rail -->
+      <div id="rail">
+        <div id="round-badge" title="Round">Round 1</div>
+        <div id="prompt" role="status">Your move.</div>
+        <div id="log" aria-label="Duel log"></div>
+        <div class="rail-buttons">
+          <button id="btn-end" class="btn btn-gold" type="button">End turn <kbd>Space</kbd></button>
+          <button id="btn-mute" class="btn btn-ghost btn-small" type="button" title="Mute (M)">Sound on</button>
+          <button id="btn-concede" class="btn btn-ghost btn-small" type="button">Concede</button>
+        </div>
+      </div>
+
+      <!-- Player side -->
+      <div class="side side-player">
+        <div id="player-board" class="board board-player" aria-label="Your creatures"></div>
+        <div class="hand-zone">
+          <div id="player-hand" class="hand hand-player"></div>
+          <p class="zone-label">Your open hand <span id="player-deck-count" class="deck-count"></span></p>
+        </div>
+        <div id="player-hero" class="hero" data-hero="player" aria-label="You, challenger of the court"></div>
+      </div>
+    </div>
+    <div id="floaters" aria-hidden="true"></div>
+  </section>
+
+  <!-- ======================= END ======================= -->
+  <section id="screen-end" class="screen hidden" aria-label="Duel result">
+    <div class="title-arch" aria-hidden="true"></div>
+    <p id="end-kicker" class="title-kicker">The court has decided</p>
+    <h2 id="end-title" class="end-title">VICTORY</h2>
+    <p id="end-sub" class="title-sub"></p>
+    <div id="end-fan" class="title-fan end-fan" aria-hidden="true"></div>
+    <dl id="end-stats" class="end-stats"></dl>
+    <div class="title-actions">
+      <button id="btn-again" class="btn btn-gold" type="button">Duel again <kbd>Enter</kbd></button>
+      <button id="btn-title" class="btn btn-ghost" type="button">Return to title</button>
+    </div>
+  </section>
+</main>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
